@@ -1,0 +1,149 @@
+---
+/**
+ * WhyToyota — EEAT trust signals. 3 blocks, large SVG icons.
+ */
+
+const trustBlocks = [
+  {
+    icon: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 50h24"/><path d="M28 50v-8M36 50v-8"/><path d="M16 14h32v14c0 8-7 14-16 14s-16-6-16-14V14z"/><path d="M16 18H8v6c0 4 3 7 8 7M48 18h8v6c0 4-3 7-8 7"/></svg>`,
+    title: 'Marca líder mundial',
+    body: 'Innovación automotriz reconocida durante décadas. Toyota es referente global en calidad y excelencia.',
+  },
+  {
+    icon: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M34 6 14 36h14l-2 22 20-30H32z"/></svg>`,
+    title: 'Tecnología híbrida y eléctrica',
+    body: 'Pioneros en electrificación. Cada Toyota incorpora ingeniería de punta para un futuro sustentable.',
+  },
+  {
+    icon: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M32 6 12 14v18c0 12 8 22 20 26 12-4 20-14 20-26V14L32 6z"/><path d="M22 32l8 8 14-16"/></svg>`,
+    title: 'Seguridad y confiabilidad',
+    body: 'Estándares certificados de seguridad activa y pasiva. Construido para protegerte cada kilómetro.',
+  },
+];
+---
+
+<section class="why" aria-labelledby="why-title">
+  <div class="container">
+    <header class="why__head">
+      <span class="eyebrow">¿Por qué Toyota?</span>
+      <h2 id="why-title" class="section-title">Compromiso<br />que se demuestra</h2>
+    </header>
+
+    <div class="why__grid">
+      {trustBlocks.map((b) => (
+        <article class="trust">
+          <div class="trust__icon" aria-hidden="true" set:html={b.icon} />
+          <h3 class="trust__title">{b.title}</h3>
+          <p class="trust__body">{b.body}</p>
+          <span class="trust__line" aria-hidden="true"></span>
+        </article>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .why {
+    background: var(--color-primary);
+    padding-block: clamp(5rem, 10vw, 9rem);
+    position: relative;
+    border-block: 1px solid rgba(89, 89, 89, 0.3);
+  }
+
+  .why::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(circle at 20% 0%, rgba(230, 0, 18, 0.06), transparent 50%);
+    pointer-events: none;
+  }
+
+  .why__head {
+    margin-bottom: var(--space-8);
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .why__head .section-title {
+    font-size: clamp(2.25rem, 5vw, 3.5rem);
+  }
+
+  .why__grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--space-3);
+  }
+
+  @media (min-width: 768px) {
+    .why__grid {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  .trust {
+    position: relative;
+    padding: var(--space-4) var(--space-3);
+    background: var(--color-secondary);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    text-align: center;
+    transition: transform var(--duration-normal) var(--ease-out),
+      border-color var(--duration-normal) var(--ease-out);
+    overflow: hidden;
+  }
+
+  .trust:hover {
+    transform: translateY(-4px);
+    border-color: var(--color-toyota-red);
+  }
+
+  .trust__icon {
+    width: 72px;
+    height: 72px;
+    margin: 0 auto var(--space-3);
+    color: var(--color-toyota-red);
+    transition: transform var(--duration-normal) var(--ease-out);
+  }
+
+  .trust__icon svg {
+    width: 100%;
+    height: 100%;
+  }
+
+  .trust:hover .trust__icon {
+    transform: scale(1.06);
+  }
+
+  .trust__title {
+    font-family: var(--font-display);
+    font-size: 1.625rem;
+    font-weight: 400;
+    margin-bottom: var(--space-2);
+    color: var(--color-text-primary);
+  }
+
+  .trust__body {
+    font-size: 0.95rem;
+    color: var(--color-text-secondary);
+    max-width: 32ch;
+    margin-inline: auto;
+  }
+
+  .trust__line {
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 0;
+    height: 2px;
+    background: var(--color-toyota-red);
+    transition: width var(--duration-normal) var(--ease-out);
+  }
+
+  .trust:hover .trust__line {
+    width: 60%;
+  }
+</style>

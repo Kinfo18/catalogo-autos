@@ -1,0 +1,31 @@
+---
+/**
+ * Landing page — composes all sections.
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Navbar from '../components/Navbar.astro';
+import Hero from '../components/Hero.astro';
+import SpecsCards from '../components/SpecsCards.astro';
+import WhyToyota from '../components/WhyToyota.astro';
+import FAQ from '../components/FAQ.astro';
+import CTA from '../components/CTA.astro';
+import ContactForm from '../components/ContactForm.astro';
+import Footer from '../components/Footer.astro';
+---
+
+<BaseLayout
+  title="Toyota — Catálogo de Lanzamientos 2026"
+  description="GR Supra, bZ4X, RAV4 GR Sport y Sienna. Innovación, rendimiento híbrido y eléctrico, diseño elegante. Descubre el catálogo Toyota."
+>
+  <a id="top"></a>
+  <Navbar />
+  <main>
+    <Hero />
+    <SpecsCards />
+    <WhyToyota />
+    <FAQ />
+    <CTA />
+    <ContactForm />
+  </main>
+  <Footer />
+</BaseLayout>

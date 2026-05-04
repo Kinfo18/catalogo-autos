@@ -1,0 +1,364 @@
+---
+/**
+ * SpecsCards — 4 model cards. Reposo: nombre + ícono SVG.
+ * Hover/focus: reveal specs (icon + valor). Accent color por modelo.
+ */
+
+interface Spec {
+  icon: string;
+  label: string;
+  value: string;
+}
+
+interface ModelCard {
+  id: string;
+  name: string;
+  type: string;
+  accent: string;
+  iconType: 'sport' | 'electric' | 'suv' | 'minivan';
+  specs: Spec[];
+}
+
+// Inline SVGs (no emojis)
+const icons = {
+  engine: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h2l1-2h8l1 2h2v6H5z"/><path d="M9 8V5h6v3"/><circle cx="9" cy="14" r="1"/><circle cx="15" cy="14" r="1"/></svg>`,
+  bolt: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>`,
+  gauge: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 14 16 8"/><circle cx="12" cy="14" r="9"/><path d="M3 14h2M19 14h2M12 5v2"/></svg>`,
+  drive: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/></svg>`,
+  timer: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/></svg>`,
+  battery: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="16" height="10" rx="1.5"/><path d="M19 11v4M7 13h2M11 13h2"/></svg>`,
+  charge: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="14" height="10" rx="1.5"/><path d="M17 11v4M11 11l-2 4h3l-2 4"/></svg>`,
+  users: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.5"/><path d="M21 19c0-2.5-2-4.5-4-4.5"/></svg>`,
+  // Hero (resting state)
+  sport: `<svg viewBox="0 0 64 32" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 24h56M8 24c0-3 4-6 10-6h28c6 0 10 3 10 6"/><path d="M16 18l4-8h22l6 8"/><circle cx="18" cy="24" r="4"/><circle cx="46" cy="24" r="4"/></svg>`,
+  electric: `<svg viewBox="0 0 64 32" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22h56M8 22c0-3 4-7 12-7h24c8 0 12 4 12 7"/><path d="M16 15l4-8h24l4 8"/><circle cx="18" cy="22" r="4"/><circle cx="46" cy="22" r="4"/><path d="M30 4l-3 6h4l-3 6"/></svg>`,
+  suv: `<svg viewBox="0 0 64 32" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22h56M8 22V14c0-2 2-4 4-4h40c2 0 4 2 4 4v8"/><path d="M16 10V6h32v4"/><circle cx="18" cy="22" r="4"/><circle cx="46" cy="22" r="4"/></svg>`,
+  minivan: `<svg viewBox="0 0 64 32" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22h56M6 22V12c0-2 2-4 4-4h44c2 0 4 2 4 4v10"/><path d="M14 8V5h36v3"/><path d="M14 14h40"/><circle cx="18" cy="22" r="4"/><circle cx="46" cy="22" r="4"/></svg>`,
+};
+
+const cards: ModelCard[] = [
+  {
+    id: 'supra',
+    name: 'GR Supra',
+    type: 'Deportivo',
+    accent: '#E60012',
+    iconType: 'sport',
+    specs: [
+      { icon: icons.engine, label: 'Motor', value: '3.0L Turbo Inline-6' },
+      { icon: icons.bolt, label: 'Potencia', value: '382 HP' },
+      { icon: icons.gauge, label: 'Transmisión', value: 'Auto 8 vel.' },
+      { icon: icons.drive, label: 'Tracción', value: 'RWD' },
+      { icon: icons.timer, label: '0–100 km/h', value: '4.1 s' },
+    ],
+  },
+  {
+    id: 'bz4x',
+    name: 'bZ4X',
+    type: 'Eléctrico',
+    accent: '#E60012',
+    iconType: 'electric',
+    specs: [
+      { icon: icons.bolt, label: 'Motor', value: 'Eléctrico dual' },
+      { icon: icons.battery, label: 'Autonomía', value: 'Hasta 500 km' },
+      { icon: icons.gauge, label: 'Potencia', value: '215 HP' },
+      { icon: icons.charge, label: 'Carga rápida', value: '~30 min' },
+    ],
+  },
+  {
+    id: 'rav4',
+    name: 'RAV4 GR Sport',
+    type: 'SUV',
+    accent: '#FFFFFF',
+    iconType: 'suv',
+    specs: [
+      { icon: icons.engine, label: 'Motor', value: '2.4L Turbo' },
+      { icon: icons.bolt, label: 'Potencia', value: '265 HP' },
+      { icon: icons.drive, label: 'Tracción', value: 'AWD' },
+    ],
+  },
+  {
+    id: 'sienna',
+    name: 'Sienna',
+    type: 'Minivan',
+    accent: '#1A3A5C',
+    iconType: 'minivan',
+    specs: [
+      { icon: icons.engine, label: 'Motor', value: 'Híbrido 2.5L' },
+      { icon: icons.bolt, label: 'Potencia', value: '245 HP' },
+      { icon: icons.users, label: 'Capacidad', value: '7-8 pasajeros' },
+    ],
+  },
+];
+---
+
+<section class="specs section" id="especificaciones" aria-labelledby="specs-title">
+  <div class="container">
+    <header class="specs__head">
+      <span class="eyebrow">Ficha técnica</span>
+      <h2 id="specs-title" class="section-title">Especificaciones</h2>
+      <p class="section-lead">
+        Cada Toyota fue diseñado con un propósito. Pasa el cursor (o toca) sobre una tarjeta para
+        descubrir su rendimiento.
+      </p>
+    </header>
+
+    <div class="specs__grid">
+      {cards.map((c) => (
+        <article
+          class="speccard"
+          tabindex="0"
+          style={`--accent: ${c.accent}`}
+          aria-label={`Especificaciones de Toyota ${c.name}`}
+        >
+          <div class="speccard__head">
+            <span class="speccard__type">{c.type}</span>
+            <h3 class="speccard__name">{c.name}</h3>
+          </div>
+
+          <div class="speccard__icon" aria-hidden="true" set:html={icons[c.iconType]} />
+
+          <div class="speccard__specs">
+            <ul>
+              {c.specs.map((s) => (
+                <li class="spec">
+                  <span class="spec__icon" aria-hidden="true" set:html={s.icon} />
+                  <span class="spec__body">
+                    <span class="spec__label">{s.label}</span>
+                    <span class="spec__value">{s.value}</span>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div class="speccard__corner" aria-hidden="true">
+            <span></span>
+            <span></span>
+          </div>
+        </article>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .specs {
+    background: var(--color-bg);
+  }
+
+  .specs__head {
+    text-align: center;
+    margin-bottom: var(--space-6);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .specs__grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--space-3);
+  }
+
+  @media (min-width: 640px) {
+    .specs__grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .specs__grid {
+      grid-template-columns: repeat(4, 1fr);
+    }
+  }
+
+  .speccard {
+    --accent: var(--color-toyota-red);
+    position: relative;
+    background: var(--color-secondary);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    padding: var(--space-4) var(--space-3);
+    overflow: hidden;
+    cursor: pointer;
+    min-height: 360px;
+    display: flex;
+    flex-direction: column;
+    transition: transform var(--duration-normal) var(--ease-out),
+      border-color var(--duration-normal) var(--ease-out),
+      box-shadow var(--duration-normal) var(--ease-out),
+      background var(--duration-normal) var(--ease-out);
+  }
+
+  .speccard::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(
+      circle at top right,
+      color-mix(in srgb, var(--accent) 18%, transparent),
+      transparent 60%
+    );
+    opacity: 0;
+    transition: opacity var(--duration-normal) var(--ease-out);
+    pointer-events: none;
+  }
+
+  .speccard:hover,
+  .speccard:focus-visible {
+    transform: translateY(-6px);
+    border-color: var(--accent);
+    box-shadow: 0 18px 48px rgba(0, 0, 0, 0.6),
+      0 0 0 1px color-mix(in srgb, var(--accent) 30%, transparent);
+  }
+
+  .speccard:hover::before,
+  .speccard:focus-visible::before {
+    opacity: 1;
+  }
+
+  .speccard__head {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    margin-bottom: var(--space-2);
+    z-index: 1;
+  }
+
+  .speccard__type {
+    font-family: var(--font-body);
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--color-text-secondary);
+    transition: color var(--duration-normal) var(--ease-out);
+  }
+
+  .speccard:hover .speccard__type,
+  .speccard:focus-visible .speccard__type {
+    color: var(--accent);
+  }
+
+  .speccard__name {
+    font-size: clamp(1.5rem, 2.4vw, 2rem);
+    color: var(--color-text-primary);
+  }
+
+  /* Hero icon (resting) */
+  .speccard__icon {
+    color: var(--color-text-secondary);
+    margin-block: auto;
+    width: 100%;
+    max-width: 200px;
+    align-self: center;
+    opacity: 0.85;
+    transition: opacity var(--duration-normal) var(--ease-out),
+      color var(--duration-normal) var(--ease-out),
+      transform var(--duration-normal) var(--ease-out);
+  }
+
+  .speccard:hover .speccard__icon,
+  .speccard:focus-visible .speccard__icon {
+    color: var(--accent);
+    opacity: 0.4;
+    transform: translateY(-8px) scale(0.92);
+  }
+
+  /* Specs reveal */
+  .speccard__specs {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height var(--duration-slow) var(--ease-out),
+      opacity var(--duration-normal) var(--ease-out);
+    opacity: 0;
+  }
+
+  .speccard:hover .speccard__specs,
+  .speccard:focus-visible .speccard__specs {
+    max-height: 360px;
+    opacity: 1;
+  }
+
+  .speccard__specs ul {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    border-top: 1px solid var(--color-border);
+    padding-top: var(--space-2);
+    margin-top: var(--space-2);
+  }
+
+  .spec {
+    display: flex;
+    gap: var(--space-2);
+    align-items: center;
+  }
+
+  .spec__icon {
+    flex: 0 0 32px;
+    width: 32px;
+    height: 32px;
+    color: var(--accent);
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+    padding: 6px;
+    background: var(--color-primary);
+  }
+
+  .spec__icon svg {
+    width: 100%;
+    height: 100%;
+  }
+
+  .spec__body {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .spec__label {
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--color-text-secondary);
+  }
+
+  .spec__value {
+    font-family: var(--font-body);
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--color-text-primary);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Corner accent */
+  .speccard__corner {
+    position: absolute;
+    top: var(--space-2);
+    right: var(--space-2);
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    opacity: 0.4;
+    transition: opacity var(--duration-normal) var(--ease-out);
+  }
+
+  .speccard__corner span {
+    display: block;
+    width: 24px;
+    height: 1px;
+    background: var(--accent);
+  }
+
+  .speccard__corner span:last-child {
+    width: 12px;
+  }
+
+  .speccard:hover .speccard__corner,
+  .speccard:focus-visible .speccard__corner {
+    opacity: 1;
+  }
+</style>

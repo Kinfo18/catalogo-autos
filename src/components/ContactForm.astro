@@ -1,0 +1,331 @@
+---
+/**
+ * ContactForm — vanilla JS validation + visual confirmation. No backend.
+ */
+---
+
+<section class="form section" id="contacto" aria-labelledby="form-title">
+  <div class="container form__wrap">
+    <header class="form__head">
+      <span class="eyebrow">Contacto</span>
+      <h2 id="form-title" class="section-title">Hablemos</h2>
+      <p class="section-lead">
+        Cuéntanos qué Toyota te interesa. Un asesor te contactará para resolver tus preguntas.
+      </p>
+    </header>
+
+    <form class="contact" novalidate aria-describedby="form-msg">
+      <div class="field">
+        <label for="name">Nombre <span aria-hidden="true">*</span></label>
+        <input id="name" name="name" type="text" required autocomplete="name" />
+        <span class="field__error" data-error-for="name"></span>
+      </div>
+
+      <div class="field">
+        <label for="email">Email <span aria-hidden="true">*</span></label>
+        <input id="email" name="email" type="email" required autocomplete="email" inputmode="email" />
+        <span class="field__error" data-error-for="email"></span>
+      </div>
+
+      <div class="field">
+        <label for="phone">Teléfono</label>
+        <input id="phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" />
+        <span class="field__error" data-error-for="phone"></span>
+      </div>
+
+      <div class="field">
+        <label for="model">Modelo de interés</label>
+        <select id="model" name="model">
+          <option value="supra">Toyota GR Supra</option>
+          <option value="bz4x">Toyota bZ4X</option>
+          <option value="rav4">Toyota RAV4 GR Sport</option>
+          <option value="sienna">Toyota Sienna</option>
+        </select>
+      </div>
+
+      <div class="field field--full">
+        <label for="message">Mensaje <span aria-hidden="true">*</span></label>
+        <textarea id="message" name="message" rows="4" required></textarea>
+        <span class="field__error" data-error-for="message"></span>
+      </div>
+
+      <div class="form__actions">
+        <button type="submit" class="btn-submit">
+          Enviar solicitud
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 12h14M13 6l6 6-6 6"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="form__msg" id="form-msg" role="status" aria-live="polite"></div>
+    </form>
+  </div>
+</section>
+
+<style>
+  .form {
+    background: var(--color-primary);
+  }
+
+  .form__wrap {
+    max-width: 720px;
+  }
+
+  .form__head {
+    text-align: center;
+    margin-bottom: var(--space-6);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .form__head .section-title {
+    font-size: clamp(2.25rem, 5vw, 3.5rem);
+  }
+
+  .contact {
+    max-width: 600px;
+    margin-inline: auto;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-2);
+  }
+
+  @media (max-width: 600px) {
+    .contact {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    grid-column: span 2;
+  }
+
+  @media (min-width: 600px) {
+    .field:nth-child(1),
+    .field:nth-child(2),
+    .field:nth-child(3),
+    .field:nth-child(4) {
+      grid-column: span 1;
+    }
+  }
+
+  .field--full {
+    grid-column: span 2;
+  }
+
+  .field label {
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--color-text-secondary);
+  }
+
+  .field label span {
+    color: var(--color-toyota-red);
+  }
+
+  .field input,
+  .field select,
+  .field textarea {
+    background: var(--color-secondary);
+    border: 1px solid var(--color-border);
+    color: var(--color-text-primary);
+    padding: 0.875rem 1rem;
+    border-radius: var(--radius-sm);
+    font-size: 0.95rem;
+    min-height: 48px;
+    transition: border-color var(--duration-fast) var(--ease-out),
+      box-shadow var(--duration-fast) var(--ease-out),
+      background var(--duration-fast) var(--ease-out);
+  }
+
+  .field textarea {
+    resize: vertical;
+    min-height: 120px;
+    font-family: var(--font-body);
+  }
+
+  .field select {
+    appearance: none;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8' fill='none' stroke='%23BFBFBF' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'><path d='M1 1l5 5 5-5'/></svg>");
+    background-repeat: no-repeat;
+    background-position: right 1rem center;
+    padding-right: 2.5rem;
+  }
+
+  .field input:hover,
+  .field select:hover,
+  .field textarea:hover {
+    border-color: var(--color-text-secondary);
+  }
+
+  .field input:focus,
+  .field select:focus,
+  .field textarea:focus {
+    outline: none;
+    border-color: var(--color-toyota-red);
+    box-shadow: 0 0 0 3px rgba(230, 0, 18, 0.18);
+  }
+
+  .field--invalid input,
+  .field--invalid textarea,
+  .field--invalid select {
+    border-color: var(--color-toyota-red);
+  }
+
+  .field__error {
+    min-height: 1.1em;
+    font-size: 0.78rem;
+    color: var(--color-toyota-red);
+    font-weight: 500;
+  }
+
+  .form__actions {
+    grid-column: span 2;
+    display: flex;
+    justify-content: flex-end;
+    margin-top: var(--space-2);
+  }
+
+  .btn-submit {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    padding: 1rem 2rem;
+    background: var(--color-toyota-red);
+    color: var(--color-text-primary);
+    border-radius: 999px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    min-height: 48px;
+    transition: background var(--duration-fast) var(--ease-out),
+      transform var(--duration-fast) var(--ease-out),
+      box-shadow var(--duration-fast) var(--ease-out);
+    box-shadow: 0 12px 32px rgba(230, 0, 18, 0.35);
+  }
+
+  .btn-submit:hover {
+    background: var(--color-toyota-red-dark);
+    transform: translateY(-2px);
+  }
+
+  .btn-submit svg {
+    width: 18px;
+    height: 18px;
+    transition: transform var(--duration-fast) var(--ease-out);
+  }
+
+  .btn-submit:hover svg {
+    transform: translateX(4px);
+  }
+
+  .btn-submit[disabled] {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+
+  .form__msg {
+    grid-column: span 2;
+    min-height: 24px;
+    font-size: 0.95rem;
+    text-align: center;
+    color: var(--color-text-secondary);
+  }
+
+  .form__msg.is-success {
+    padding: var(--space-2);
+    border: 1px solid var(--color-toyota-red);
+    border-radius: var(--radius-sm);
+    background: rgba(230, 0, 18, 0.08);
+    color: var(--color-text-primary);
+    font-weight: 500;
+  }
+</style>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('.contact');
+  const msgEl = document.getElementById('form-msg');
+
+  function setError(name: string, message: string) {
+    const field = form?.querySelector<HTMLElement>(`[name="${name}"]`)?.closest('.field');
+    const errorEl = form?.querySelector<HTMLElement>(`[data-error-for="${name}"]`);
+    if (field) field.classList.toggle('field--invalid', !!message);
+    if (errorEl) errorEl.textContent = message;
+  }
+
+  function validateEmail(value: string): boolean {
+    return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value);
+  }
+
+  form?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const data = new FormData(form);
+    let valid = true;
+
+    const name = String(data.get('name') ?? '').trim();
+    const email = String(data.get('email') ?? '').trim();
+    const message = String(data.get('message') ?? '').trim();
+
+    setError('name', '');
+    setError('email', '');
+    setError('message', '');
+
+    if (!name) {
+      setError('name', 'El nombre es requerido');
+      valid = false;
+    }
+    if (!email) {
+      setError('email', 'El email es requerido');
+      valid = false;
+    } else if (!validateEmail(email)) {
+      setError('email', 'Ingresa un email válido');
+      valid = false;
+    }
+    if (!message) {
+      setError('message', 'Cuéntanos qué necesitas');
+      valid = false;
+    }
+
+    if (!valid) {
+      const firstInvalid = form.querySelector<HTMLElement>('.field--invalid input, .field--invalid textarea');
+      firstInvalid?.focus();
+      return;
+    }
+
+    const submitBtn = form.querySelector<HTMLButtonElement>('.btn-submit');
+    if (submitBtn) submitBtn.disabled = true;
+
+    // Simulated submission
+    setTimeout(() => {
+      if (msgEl) {
+        msgEl.classList.add('is-success');
+        msgEl.textContent = `Gracias ${name.split(' ')[0]}, recibimos tu solicitud. Te contactaremos pronto.`;
+      }
+      form.reset();
+      if (submitBtn) submitBtn.disabled = false;
+    }, 600);
+  });
+
+  // Inline validation on blur
+  form?.querySelectorAll<HTMLElement>('input, textarea').forEach((el) => {
+    el.addEventListener('blur', () => {
+      const target = el as HTMLInputElement | HTMLTextAreaElement;
+      const name = target.name;
+      const value = target.value.trim();
+      if (target.required && !value) {
+        setError(name, 'Este campo es requerido');
+      } else if (name === 'email' && value && !validateEmail(value)) {
+        setError(name, 'Ingresa un email válido');
+      } else {
+        setError(name, '');
+      }
+    });
+  });
+</script>
