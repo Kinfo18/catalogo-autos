@@ -1,15 +1,22 @@
 ---
 /**
  * Hero — Image Accordion
- * 4 expanding cards. Default expanded: first. Click/hover to expand.
- * Color picker swaps image. Vertical layout on mobile.
+ * All color images stacked as layers (opacity CSS toggle) → instant swap, no HTTP wait.
+ * Vertical layout on mobile.
  */
+
+interface Color {
+  id: string;
+  label: string;
+  swatch: string;
+  image: string;
+}
 
 interface Model {
   id: string;
   name: string;
   tagline: string;
-  colors: { id: string; label: string; swatch: string; image: string }[];
+  colors: Color[];
 }
 
 const models: Model[] = [
@@ -19,7 +26,7 @@ const models: Model[] = [
     tagline: 'Performance puro · 382 HP',
     colors: [
       { id: 'negro', label: 'Negro', swatch: '#0D0D0D', image: '/images/supra-negro.png' },
-      { id: 'rojo', label: 'Rojo', swatch: '#E60012', image: '/images/supra-rojo.png' },
+      { id: 'rojo',  label: 'Rojo',  swatch: '#E60012', image: '/images/supra-rojo.png'  },
     ],
   },
   {
@@ -28,7 +35,7 @@ const models: Model[] = [
     tagline: 'Eléctrico · Hasta 500 km',
     colors: [
       { id: 'negro', label: 'Negro', swatch: '#0D0D0D', image: '/images/bz4x-negro.png' },
-      { id: 'rojo', label: 'Rojo', swatch: '#E60012', image: '/images/bz4x-rojo.png' },
+      { id: 'rojo',  label: 'Rojo',  swatch: '#E60012', image: '/images/bz4x-rojo.png'  },
     ],
   },
   {
@@ -36,7 +43,7 @@ const models: Model[] = [
     name: 'RAV4 GR Sport',
     tagline: 'AWD · 265 HP',
     colors: [
-      { id: 'negro', label: 'Negro', swatch: '#0D0D0D', image: '/images/rav4-negro.png' },
+      { id: 'negro',  label: 'Negro',  swatch: '#0D0D0D', image: '/images/rav4-negro.png'  },
       { id: 'blanco', label: 'Blanco', swatch: '#FFFFFF', image: '/images/rav4-blanco.png' },
     ],
   },
@@ -46,7 +53,7 @@ const models: Model[] = [
     tagline: 'Híbrido · 7-8 pasajeros',
     colors: [
       { id: 'negro', label: 'Negro', swatch: '#0D0D0D', image: '/images/sienna-negro.png' },
-      { id: 'azul', label: 'Azul', swatch: '#1A3A5C', image: '/images/sienna-azul.png' },
+      { id: 'azul',  label: 'Azul',  swatch: '#1A3A5C', image: '/images/sienna-azul.png'  },
     ],
   },
 ];
@@ -76,17 +83,20 @@ const models: Model[] = [
           role="tab"
           tabindex={i === 0 ? '0' : '-1'}
         >
+          {/* All color images pre-rendered as layers — opacity toggle only, no src swap */}
           <div class="card__image-wrap">
-            <img
-              class="card__image"
-              src={m.colors[0].image}
-              alt={`Toyota ${m.name}`}
-              data-image
-              loading={i === 0 ? 'eager' : 'lazy'}
-              fetchpriority={i === 0 ? 'high' : 'auto'}
-              width="800"
-              height="450"
-            />
+            {m.colors.map((c, ci) => (
+              <img
+                class={`card__image ${ci === 0 ? 'is-visible' : ''}`}
+                src={c.image}
+                alt={`Toyota ${m.name} en ${c.label}`}
+                data-layer
+                loading={i === 0 && ci === 0 ? 'eager' : 'lazy'}
+                fetchpriority={i === 0 && ci === 0 ? 'high' : 'auto'}
+                width="800"
+                height="450"
+              />
+            ))}
             <div class="card__overlay" aria-hidden="true"></div>
           </div>
 
@@ -105,10 +115,9 @@ const models: Model[] = [
                   type="button"
                   class={`swatch ${ci === 0 ? 'is-selected' : ''}`}
                   data-swatch
-                  data-image-src={c.image}
-                  data-color={c.id}
+                  data-color-index={ci}
                   style={`--swatch-color: ${c.swatch}`}
-                  aria-label={`Cambiar a color ${c.label}`}
+                  aria-label={`Color ${c.label}`}
                   aria-pressed={ci === 0 ? 'true' : 'false'}
                 ></button>
               ))}
@@ -120,7 +129,7 @@ const models: Model[] = [
   </div>
 
   <div class="hero__hint" aria-hidden="true">
-    <span>Desliza · Click · Explora</span>
+    <span>Hover · Click · Explora</span>
   </div>
 </section>
 
@@ -162,13 +171,12 @@ const models: Model[] = [
     color: var(--color-text-secondary);
   }
 
-  /* Accordion */
+  /* ── Accordion ── */
   .accordion {
     display: flex;
     flex-direction: row;
     gap: var(--space-1);
     height: clamp(420px, 60vh, 620px);
-    perspective: 1200px;
   }
 
   .card {
@@ -180,42 +188,72 @@ const models: Model[] = [
     border: 1px solid var(--color-border);
     background: var(--color-secondary);
     box-shadow: var(--shadow-md);
-    transition: flex var(--duration-slow) var(--ease-out),
-      box-shadow var(--duration-normal) var(--ease-out),
-      transform var(--duration-normal) var(--ease-out);
-    will-change: flex, transform;
+    /* Spring-like easing for the expand; transform uses faster ease */
+    transition:
+      flex-grow 380ms cubic-bezier(0.34, 1.1, 0.64, 1),
+      box-shadow 250ms var(--ease-out),
+      border-color 250ms var(--ease-out),
+      transform 200ms var(--ease-out);
+    transform: translateZ(0); /* promote to GPU layer */
   }
 
   .card:hover:not(.is-active) {
-    transform: translateY(-4px);
+    transform: translateY(-4px) translateZ(0);
     box-shadow: var(--shadow-lg);
   }
 
   .card.is-active {
-    flex: 6;
+    flex-grow: 6;
     box-shadow: var(--shadow-lg), var(--shadow-red);
     border-color: rgba(230, 0, 18, 0.4);
   }
 
+  /* ── Image layers ── */
   .card__image-wrap {
     position: absolute;
     inset: 0;
     z-index: 0;
   }
 
+  /* All images stacked; visible/hidden via opacity only — no layout, no HTTP wait */
   .card__image {
+    position: absolute;
+    inset: 0;
     width: 100%;
     height: 100%;
     object-fit: cover;
     object-position: center;
-    transition: transform var(--duration-slow) var(--ease-out),
-      opacity var(--duration-normal) var(--ease-out);
     opacity: 0;
+    /* Scale drives the "alive" feel when card opens */
+    transform: scale(1.04);
+    transition:
+      opacity 260ms var(--ease-out),
+      transform 380ms cubic-bezier(0.34, 1.1, 0.64, 1);
   }
 
-  .card.is-active .card__image {
+  /* Active color layer */
+  .card__image.is-visible {
+    /* stays at scale(1.04) when collapsed, scale(1) when card is active */
+    opacity: 0; /* default hidden; only shown when card is also active */
+  }
+
+  .card.is-active .card__image.is-visible {
     opacity: 1;
-    transform: scale(1.02);
+    transform: scale(1);
+  }
+
+  /* Color swap: instant — previous opacity already 0, new one fades in */
+  .card__image.is-swapping-out {
+    opacity: 0;
+    transition: opacity 160ms var(--ease-out);
+  }
+
+  .card__image.is-swapping-in {
+    opacity: 1;
+    transform: scale(1);
+    transition:
+      opacity 200ms var(--ease-out),
+      transform 300ms var(--ease-out);
   }
 
   .card__overlay {
@@ -223,22 +261,23 @@ const models: Model[] = [
     inset: 0;
     background: linear-gradient(
       180deg,
-      rgba(0, 0, 0, 0.2) 0%,
-      rgba(0, 0, 0, 0.5) 60%,
-      rgba(0, 0, 0, 0.92) 100%
+      rgba(0, 0, 0, 0.08) 0%,
+      rgba(0, 0, 0, 0.32) 45%,
+      rgba(0, 0, 0, 0.82) 72%,
+      rgba(0, 0, 0, 0.97) 100%
     );
-    transition: opacity var(--duration-normal) var(--ease-out);
+    transition: opacity 250ms var(--ease-out);
   }
 
   .card:not(.is-active) .card__overlay {
     background: linear-gradient(
       180deg,
       rgba(13, 13, 13, 0.85) 0%,
-      rgba(0, 0, 0, 0.95) 100%
+      rgba(0, 0, 0, 0.97) 100%
     );
   }
 
-  /* Collapsed label (vertical text on collapsed cards) */
+  /* ── Collapsed label ── */
   .card__label {
     position: absolute;
     inset: 0;
@@ -248,8 +287,7 @@ const models: Model[] = [
     align-items: center;
     justify-content: center;
     gap: var(--space-2);
-    opacity: 1;
-    transition: opacity var(--duration-fast) var(--ease-out);
+    transition: opacity 200ms var(--ease-out);
   }
 
   .card.is-active .card__label {
@@ -274,7 +312,7 @@ const models: Model[] = [
     margin: 0;
   }
 
-  /* Expanded content */
+  /* ── Expanded content ── */
   .card__content {
     position: absolute;
     inset: 0;
@@ -285,10 +323,12 @@ const models: Model[] = [
     justify-content: flex-end;
     gap: var(--space-2);
     opacity: 0;
-    transform: translateY(12px);
-    transition: opacity var(--duration-normal) var(--ease-out) 100ms,
-      transform var(--duration-normal) var(--ease-out) 100ms;
+    transform: translateY(10px);
     pointer-events: none;
+    /* Delay slightly so flex expand leads content appear */
+    transition:
+      opacity 240ms var(--ease-out) 120ms,
+      transform 280ms var(--ease-out) 120ms;
   }
 
   .card.is-active .card__content {
@@ -299,12 +339,19 @@ const models: Model[] = [
 
   .card__tagline {
     font-family: var(--font-body);
-    font-size: 0.8125rem;
-    font-weight: 500;
-    letter-spacing: 0.18em;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.22em;
     text-transform: uppercase;
-    color: var(--color-toyota-red);
+    color: #fff;
     margin: 0;
+    align-self: flex-start;
+    /* Pill badge so it reads against any photo */
+    background: var(--color-toyota-red);
+    padding: 4px 10px 4px 8px;
+    border-radius: 999px;
+    /* Extra shadow for areas where red bleeds into image */
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.55);
   }
 
   .card__name--big {
@@ -312,6 +359,10 @@ const models: Model[] = [
     line-height: 0.95;
     color: var(--color-text-primary);
     margin: 0;
+    /* Strong shadow so white text reads over any image area */
+    text-shadow:
+      0 2px 16px rgba(0, 0, 0, 0.9),
+      0 1px 4px rgba(0, 0, 0, 0.8);
   }
 
   .card__colors {
@@ -326,14 +377,14 @@ const models: Model[] = [
     border-radius: 50%;
     background: var(--swatch-color);
     border: 2px solid rgba(255, 255, 255, 0.15);
-    transition: transform var(--duration-fast) var(--ease-out),
-      border-color var(--duration-fast) var(--ease-out),
-      box-shadow var(--duration-fast) var(--ease-out);
-    position: relative;
+    transition:
+      transform 160ms var(--ease-out),
+      border-color 160ms var(--ease-out),
+      box-shadow 160ms var(--ease-out);
   }
 
   .swatch:hover {
-    transform: scale(1.1);
+    transform: scale(1.12);
   }
 
   .swatch.is-selected {
@@ -349,10 +400,10 @@ const models: Model[] = [
     letter-spacing: 0.3em;
     text-transform: uppercase;
     color: var(--color-text-secondary);
-    opacity: 0.5;
+    opacity: 0.45;
   }
 
-  /* Mobile: vertical accordion */
+  /* ── Mobile: vertical stack ── */
   @media (max-width: 767px) {
     .accordion {
       flex-direction: column;
@@ -363,6 +414,10 @@ const models: Model[] = [
     .card {
       flex: 0 0 88px;
       height: 88px;
+      transition:
+        flex 360ms cubic-bezier(0.34, 1.1, 0.64, 1),
+        box-shadow 250ms var(--ease-out),
+        transform 200ms var(--ease-out);
     }
 
     .card.is-active {
@@ -382,7 +437,6 @@ const models: Model[] = [
 </style>
 
 <script>
-  // Hero accordion behavior
   const cards = document.querySelectorAll<HTMLElement>('[data-card]');
 
   function activate(card: HTMLElement) {
@@ -397,13 +451,11 @@ const models: Model[] = [
   cards.forEach((card) => {
     card.addEventListener('click', () => activate(card));
     card.addEventListener('mouseenter', () => {
-      // Hover-to-expand on desktop only
       if (window.matchMedia('(hover: hover) and (min-width: 768px)').matches) {
         activate(card);
       }
     });
 
-    // Keyboard support
     card.addEventListener('keydown', (e) => {
       if (e.key === 'Enter' || e.key === ' ') {
         e.preventDefault();
@@ -412,34 +464,30 @@ const models: Model[] = [
       if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
         e.preventDefault();
         const next = card.nextElementSibling as HTMLElement | null;
-        if (next?.matches('[data-card]')) {
-          activate(next);
-          next.focus();
-        }
+        if (next?.matches('[data-card]')) { activate(next); next.focus(); }
       }
       if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
         e.preventDefault();
         const prev = card.previousElementSibling as HTMLElement | null;
-        if (prev?.matches('[data-card]')) {
-          activate(prev);
-          prev.focus();
-        }
+        if (prev?.matches('[data-card]')) { activate(prev); prev.focus(); }
       }
     });
 
-    // Color swatch behavior (per card)
+    // Color swap: pure opacity toggle between pre-rendered layers
     const swatches = card.querySelectorAll<HTMLButtonElement>('[data-swatch]');
-    const image = card.querySelector<HTMLImageElement>('[data-image]');
+    const layers = card.querySelectorAll<HTMLImageElement>('[data-layer]');
 
     swatches.forEach((swatch) => {
       swatch.addEventListener('click', (e) => {
         e.stopPropagation();
-        const src = swatch.dataset.imageSrc;
-        if (image && src) {
-          image.src = src;
-        }
-        swatches.forEach((s) => {
-          const sel = s === swatch;
+        const idx = Number(swatch.dataset.colorIndex ?? 0);
+
+        layers.forEach((layer, li) => {
+          layer.classList.toggle('is-visible', li === idx);
+        });
+
+        swatches.forEach((s, si) => {
+          const sel = si === idx;
           s.classList.toggle('is-selected', sel);
           s.setAttribute('aria-pressed', String(sel));
         });

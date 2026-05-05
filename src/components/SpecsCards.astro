@@ -1,7 +1,8 @@
 ---
 /**
- * SpecsCards — 4 model cards. Reposo: nombre + ícono SVG.
- * Hover/focus: reveal specs (icon + valor). Accent color por modelo.
+ * SpecsCards — imagen sin fondo + specs siempre visibles.
+ * Altura fija idéntica para todas las cartas.
+ * Hover = efecto de selección (lift + borde accent + glow). Sin reveal.
  */
 
 interface Spec {
@@ -15,25 +16,19 @@ interface ModelCard {
   name: string;
   type: string;
   accent: string;
-  iconType: 'sport' | 'electric' | 'suv' | 'minivan';
+  image: string;
   specs: Spec[];
 }
 
-// Inline SVGs (no emojis)
 const icons = {
   engine: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h2l1-2h8l1 2h2v6H5z"/><path d="M9 8V5h6v3"/><circle cx="9" cy="14" r="1"/><circle cx="15" cy="14" r="1"/></svg>`,
-  bolt: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>`,
-  gauge: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 14 16 8"/><circle cx="12" cy="14" r="9"/><path d="M3 14h2M19 14h2M12 5v2"/></svg>`,
-  drive: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/></svg>`,
-  timer: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/></svg>`,
-  battery: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="16" height="10" rx="1.5"/><path d="M19 11v4M7 13h2M11 13h2"/></svg>`,
+  bolt:   `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>`,
+  gauge:  `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 14 16 8"/><circle cx="12" cy="14" r="9"/><path d="M3 14h2M19 14h2M12 5v2"/></svg>`,
+  drive:  `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/></svg>`,
+  timer:  `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/></svg>`,
+  battery:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="16" height="10" rx="1.5"/><path d="M19 11v4M7 13h2M11 13h2"/></svg>`,
   charge: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="14" height="10" rx="1.5"/><path d="M17 11v4M11 11l-2 4h3l-2 4"/></svg>`,
-  users: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.5"/><path d="M21 19c0-2.5-2-4.5-4-4.5"/></svg>`,
-  // Hero (resting state)
-  sport: `<svg viewBox="0 0 64 32" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 24h56M8 24c0-3 4-6 10-6h28c6 0 10 3 10 6"/><path d="M16 18l4-8h22l6 8"/><circle cx="18" cy="24" r="4"/><circle cx="46" cy="24" r="4"/></svg>`,
-  electric: `<svg viewBox="0 0 64 32" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22h56M8 22c0-3 4-7 12-7h24c8 0 12 4 12 7"/><path d="M16 15l4-8h24l4 8"/><circle cx="18" cy="22" r="4"/><circle cx="46" cy="22" r="4"/><path d="M30 4l-3 6h4l-3 6"/></svg>`,
-  suv: `<svg viewBox="0 0 64 32" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22h56M8 22V14c0-2 2-4 4-4h40c2 0 4 2 4 4v8"/><path d="M16 10V6h32v4"/><circle cx="18" cy="22" r="4"/><circle cx="46" cy="22" r="4"/></svg>`,
-  minivan: `<svg viewBox="0 0 64 32" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22h56M6 22V12c0-2 2-4 4-4h44c2 0 4 2 4 4v10"/><path d="M14 8V5h36v3"/><path d="M14 14h40"/><circle cx="18" cy="22" r="4"/><circle cx="46" cy="22" r="4"/></svg>`,
+  users:  `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.5"/><path d="M21 19c0-2.5-2-4.5-4-4.5"/></svg>`,
 };
 
 const cards: ModelCard[] = [
@@ -42,13 +37,13 @@ const cards: ModelCard[] = [
     name: 'GR Supra',
     type: 'Deportivo',
     accent: '#E60012',
-    iconType: 'sport',
+    image: '/images/supra-sf.png',
     specs: [
-      { icon: icons.engine, label: 'Motor', value: '3.0L Turbo Inline-6' },
-      { icon: icons.bolt, label: 'Potencia', value: '382 HP' },
-      { icon: icons.gauge, label: 'Transmisión', value: 'Auto 8 vel.' },
-      { icon: icons.drive, label: 'Tracción', value: 'RWD' },
-      { icon: icons.timer, label: '0–100 km/h', value: '4.1 s' },
+      { icon: icons.engine, label: 'Motor',        value: '3.0L Turbo Inline-6' },
+      { icon: icons.bolt,   label: 'Potencia',     value: '382 HP' },
+      { icon: icons.gauge,  label: 'Transmisión',  value: 'Auto 8 vel.' },
+      { icon: icons.drive,  label: 'Tracción',     value: 'RWD' },
+      { icon: icons.timer,  label: '0–100 km/h',  value: '4.1 s' },
     ],
   },
   {
@@ -56,12 +51,13 @@ const cards: ModelCard[] = [
     name: 'bZ4X',
     type: 'Eléctrico',
     accent: '#E60012',
-    iconType: 'electric',
+    image: '/images/bz4x-sf.png',
     specs: [
-      { icon: icons.bolt, label: 'Motor', value: 'Eléctrico dual' },
-      { icon: icons.battery, label: 'Autonomía', value: 'Hasta 500 km' },
-      { icon: icons.gauge, label: 'Potencia', value: '215 HP' },
-      { icon: icons.charge, label: 'Carga rápida', value: '~30 min' },
+      { icon: icons.bolt,    label: 'Motor',        value: 'Eléctrico dual' },
+      { icon: icons.battery, label: 'Autonomía',    value: 'Hasta 500 km' },
+      { icon: icons.gauge,   label: 'Potencia',     value: '215 HP' },
+      { icon: icons.charge,  label: 'Carga rápida', value: '~30 min' },
+      { icon: icons.drive,   label: 'Tracción',     value: 'AWD' },
     ],
   },
   {
@@ -69,23 +65,27 @@ const cards: ModelCard[] = [
     name: 'RAV4 GR Sport',
     type: 'SUV',
     accent: '#FFFFFF',
-    iconType: 'suv',
+    image: '/images/rav4-sf.png',
     specs: [
-      { icon: icons.engine, label: 'Motor', value: '2.4L Turbo' },
-      { icon: icons.bolt, label: 'Potencia', value: '265 HP' },
-      { icon: icons.drive, label: 'Tracción', value: 'AWD' },
+      { icon: icons.engine, label: 'Motor',    value: '2.4L Turbo' },
+      { icon: icons.bolt,   label: 'Potencia', value: '265 HP' },
+      { icon: icons.drive,  label: 'Tracción', value: 'AWD' },
+      { icon: icons.gauge,  label: 'Estilo',   value: 'GR Sport' },
+      { icon: icons.timer,  label: 'Tipo',     value: 'SUV Turbo' },
     ],
   },
   {
     id: 'sienna',
     name: 'Sienna',
     type: 'Minivan',
-    accent: '#1A3A5C',
-    iconType: 'minivan',
+    accent: '#4A7FBF',
+    image: '/images/sienna-sf.png',
     specs: [
-      { icon: icons.engine, label: 'Motor', value: 'Híbrido 2.5L' },
-      { icon: icons.bolt, label: 'Potencia', value: '245 HP' },
-      { icon: icons.users, label: 'Capacidad', value: '7-8 pasajeros' },
+      { icon: icons.engine, label: 'Motor',      value: 'Híbrido 2.5L' },
+      { icon: icons.bolt,   label: 'Potencia',   value: '245 HP' },
+      { icon: icons.users,  label: 'Capacidad',  value: '7-8 pasajeros' },
+      { icon: icons.drive,  label: 'Tracción',   value: 'AWD' },
+      { icon: icons.gauge,  label: 'Sistema',    value: 'Híbrido' },
     ],
   },
 ];
@@ -97,8 +97,7 @@ const cards: ModelCard[] = [
       <span class="eyebrow">Ficha técnica</span>
       <h2 id="specs-title" class="section-title">Especificaciones</h2>
       <p class="section-lead">
-        Cada Toyota fue diseñado con un propósito. Pasa el cursor (o toca) sobre una tarjeta para
-        descubrir su rendimiento.
+        Rendimiento, tecnología y diseño en cada modelo. Pasa el cursor para destacar tu favorito.
       </p>
     </header>
 
@@ -110,13 +109,28 @@ const cards: ModelCard[] = [
           style={`--accent: ${c.accent}`}
           aria-label={`Especificaciones de Toyota ${c.name}`}
         >
+          {/* Accent glow layer */}
+          <div class="speccard__glow" aria-hidden="true"></div>
+
+          {/* Header */}
           <div class="speccard__head">
             <span class="speccard__type">{c.type}</span>
             <h3 class="speccard__name">{c.name}</h3>
           </div>
 
-          <div class="speccard__icon" aria-hidden="true" set:html={icons[c.iconType]} />
+          {/* Car image — always visible, no background */}
+          <div class="speccard__img-wrap" aria-hidden="true">
+            <img
+              src={c.image}
+              alt={`Toyota ${c.name}`}
+              class="speccard__img"
+              width="400"
+              height="220"
+              loading="lazy"
+            />
+          </div>
 
+          {/* Specs — always visible */}
           <div class="speccard__specs">
             <ul>
               {c.specs.map((s) => (
@@ -131,9 +145,9 @@ const cards: ModelCard[] = [
             </ul>
           </div>
 
+          {/* Corner accent marks */}
           <div class="speccard__corner" aria-hidden="true">
-            <span></span>
-            <span></span>
+            <span></span><span></span>
           </div>
         </article>
       ))}
@@ -154,85 +168,88 @@ const cards: ModelCard[] = [
     align-items: center;
   }
 
+  /* ── Grid ── */
   .specs__grid {
     display: grid;
     grid-template-columns: 1fr;
     gap: var(--space-3);
+    align-items: start;
   }
 
   @media (min-width: 640px) {
-    .specs__grid {
-      grid-template-columns: repeat(2, 1fr);
-    }
+    .specs__grid { grid-template-columns: repeat(2, 1fr); }
   }
 
   @media (min-width: 1024px) {
-    .specs__grid {
-      grid-template-columns: repeat(4, 1fr);
-    }
+    .specs__grid { grid-template-columns: repeat(4, 1fr); }
   }
 
+  /* ── Card — fixed height ── */
   .speccard {
     --accent: var(--color-toyota-red);
+
     position: relative;
+    height: 520px;
     background: var(--color-secondary);
     border: 1px solid var(--color-border);
     border-radius: var(--radius-md);
-    padding: var(--space-4) var(--space-3);
+    padding: var(--space-3);
     overflow: hidden;
     cursor: pointer;
-    min-height: 360px;
     display: flex;
     flex-direction: column;
-    transition: transform var(--duration-normal) var(--ease-out),
-      border-color var(--duration-normal) var(--ease-out),
-      box-shadow var(--duration-normal) var(--ease-out),
-      background var(--duration-normal) var(--ease-out);
+
+    transition:
+      transform 240ms var(--ease-out),
+      border-color 240ms var(--ease-out),
+      box-shadow 240ms var(--ease-out);
   }
 
-  .speccard::before {
-    content: '';
+  /* Glow layer — hidden until hover */
+  .speccard__glow {
     position: absolute;
     inset: 0;
     background: radial-gradient(
       circle at top right,
-      color-mix(in srgb, var(--accent) 18%, transparent),
-      transparent 60%
+      color-mix(in srgb, var(--accent) 16%, transparent),
+      transparent 65%
     );
     opacity: 0;
-    transition: opacity var(--duration-normal) var(--ease-out);
+    transition: opacity 240ms var(--ease-out);
     pointer-events: none;
   }
 
+  /* ── Hover: selection effect only ── */
   .speccard:hover,
   .speccard:focus-visible {
     transform: translateY(-6px);
     border-color: var(--accent);
-    box-shadow: 0 18px 48px rgba(0, 0, 0, 0.6),
-      0 0 0 1px color-mix(in srgb, var(--accent) 30%, transparent);
+    box-shadow:
+      0 20px 56px rgba(0, 0, 0, 0.65),
+      0 0 0 1px color-mix(in srgb, var(--accent) 28%, transparent);
   }
 
-  .speccard:hover::before,
-  .speccard:focus-visible::before {
+  .speccard:hover .speccard__glow,
+  .speccard:focus-visible .speccard__glow {
     opacity: 1;
   }
 
+  /* ── Header ── */
   .speccard__head {
     display: flex;
     flex-direction: column;
-    gap: var(--space-1);
-    margin-bottom: var(--space-2);
+    gap: 4px;
+    flex: 0 0 auto;
     z-index: 1;
   }
 
   .speccard__type {
-    font-family: var(--font-body);
-    font-size: 0.7rem;
-    font-weight: 600;
-    letter-spacing: 0.25em;
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.28em;
     text-transform: uppercase;
     color: var(--color-text-secondary);
-    transition: color var(--duration-normal) var(--ease-out);
+    transition: color 240ms var(--ease-out);
   }
 
   .speccard:hover .speccard__type,
@@ -241,53 +258,52 @@ const cards: ModelCard[] = [
   }
 
   .speccard__name {
-    font-size: clamp(1.5rem, 2.4vw, 2rem);
+    font-size: clamp(1.4rem, 2.2vw, 1.9rem);
     color: var(--color-text-primary);
+    line-height: 1;
   }
 
-  /* Hero icon (resting) */
-  .speccard__icon {
-    color: var(--color-text-secondary);
-    margin-block: auto;
-    width: 100%;
-    max-width: 200px;
-    align-self: center;
-    opacity: 0.85;
-    transition: opacity var(--duration-normal) var(--ease-out),
-      color var(--duration-normal) var(--ease-out),
-      transform var(--duration-normal) var(--ease-out);
-  }
-
-  .speccard:hover .speccard__icon,
-  .speccard:focus-visible .speccard__icon {
-    color: var(--accent);
-    opacity: 0.4;
-    transform: translateY(-8px) scale(0.92);
-  }
-
-  /* Specs reveal */
-  .speccard__specs {
-    max-height: 0;
+  /* ── Car image — fixed area, no distortion ── */
+  .speccard__img-wrap {
+    /* Fixed height so the image section never stretches the card */
+    flex: 0 0 168px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding-block: var(--space-2);
+    z-index: 1;
     overflow: hidden;
-    transition: max-height var(--duration-slow) var(--ease-out),
-      opacity var(--duration-normal) var(--ease-out);
-    opacity: 0;
   }
 
-  .speccard:hover .speccard__specs,
-  .speccard:focus-visible .speccard__specs {
-    max-height: 360px;
-    opacity: 1;
+  .speccard__img {
+    /* width auto + max constraints → never distort */
+    width: auto;
+    height: auto;
+    max-width: 100%;
+    max-height: 148px;
+    object-fit: contain;
+    object-position: center bottom;
+    /* Natural bottom shadow matching a car on a surface */
+    filter:
+      drop-shadow(0 12px 16px rgba(0, 0, 0, 0.65))
+      drop-shadow(0 4px 6px rgba(0, 0, 0, 0.45));
+    /* Static — no hover animation */
+  }
+
+  /* ── Specs — always visible, fully static ── */
+  .speccard__specs {
+    flex: 1 1 0;
+    border-top: 1px solid var(--color-border);
+    padding-top: var(--space-2);
+    z-index: 1;
+    /* No transition — purely static content */
   }
 
   .speccard__specs ul {
     list-style: none;
     display: flex;
     flex-direction: column;
-    gap: var(--space-1);
-    border-top: 1px solid var(--color-border);
-    padding-top: var(--space-2);
-    margin-top: var(--space-2);
+    gap: 8px;
   }
 
   .spec {
@@ -297,14 +313,15 @@ const cards: ModelCard[] = [
   }
 
   .spec__icon {
-    flex: 0 0 32px;
-    width: 32px;
-    height: 32px;
+    flex: 0 0 28px;
+    width: 28px;
+    height: 28px;
     color: var(--accent);
     border: 1px solid var(--color-border);
-    border-radius: 8px;
-    padding: 6px;
+    border-radius: 7px;
+    padding: 5px;
     background: var(--color-primary);
+    /* Static — no transition */
   }
 
   .spec__icon svg {
@@ -315,26 +332,25 @@ const cards: ModelCard[] = [
   .spec__body {
     display: flex;
     flex-direction: column;
-    gap: 2px;
+    gap: 1px;
   }
 
   .spec__label {
-    font-size: 0.7rem;
+    font-size: 0.67rem;
     font-weight: 600;
-    letter-spacing: 0.12em;
+    letter-spacing: 0.14em;
     text-transform: uppercase;
     color: var(--color-text-secondary);
   }
 
   .spec__value {
-    font-family: var(--font-body);
-    font-size: 0.95rem;
+    font-size: 0.9rem;
     font-weight: 600;
     color: var(--color-text-primary);
     font-variant-numeric: tabular-nums;
   }
 
-  /* Corner accent */
+  /* ── Corner accent ── */
   .speccard__corner {
     position: absolute;
     top: var(--space-2);
@@ -342,20 +358,19 @@ const cards: ModelCard[] = [
     display: flex;
     flex-direction: column;
     gap: 4px;
-    opacity: 0.4;
-    transition: opacity var(--duration-normal) var(--ease-out);
+    opacity: 0.3;
+    transition: opacity 240ms var(--ease-out);
+    z-index: 1;
   }
 
   .speccard__corner span {
     display: block;
-    width: 24px;
+    width: 22px;
     height: 1px;
     background: var(--accent);
   }
 
-  .speccard__corner span:last-child {
-    width: 12px;
-  }
+  .speccard__corner span:last-child { width: 11px; }
 
   .speccard:hover .speccard__corner,
   .speccard:focus-visible .speccard__corner {
